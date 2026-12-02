@@ -1,4 +1,6 @@
 import re
+import string
+import secrets
 from argon2 import PasswordHasher
 from common_password_list import common_passwords 
 
@@ -54,43 +56,77 @@ def check_password_strength(password):
         score += 1
 
     # Display result
-    print("\nPassword Strength Result")
+    print("\n")
     print("-" * 30)
-
+    print("Password Strength Result")
+    print("-" * 30)
     if score == 6:
-        print("Strong Password")
+            print("\nStrong Password")
     elif score >= 3:
-        print("Medium Password")
+            print("\nMedium Password")
     else:
-        print("Weak Password")
-
-    print(f"Score: {score}/6")
-
-    # Show feedback for Medium/Weak passwords
-    if feedback:
-        print("\nTips to make your password stronger:")
-        for item in feedback:
-            print("-", item)
-
-    # Gatekeeper decision
-    if score >= 3:
-        print("\nPassword passed the Gatekeeper.")
-        return True
-    else:
-        print("\nPassword rejected by Gatekeeper.")
-        return False
+            print("\nWeak Password")
     
+            print(f"\nScore: {score}/6")
+    
+# Show feedback for Medium/Weak passwords
+    if feedback:
+     print("\nTips to make your password stronger:")
+    for item in feedback:
+     print("-", item)
+    
+        # Gatekeeper decision
+     if score >= 3:
+      print("\nPassword passed the Gatekeeper.")
+     return True
+    else:
+      print("\n-->Password rejected by Gatekeeper.")
+      print("\n-->password will NOT be hashed.")
+      print("\n-->Please try again with a stronger password.")
+    return False
+        
 # Main Program
-password = input("Enter your password: ")
-
-if check_password_strength(password):
-
-    print("\nPassword is ready for secure hashing with Argon2id.")
-
-    hashed_password = ph.hash(password)
-
-    print("Password successfully hashed using Argon2id.")
-    print("Hash:", hashed_password)
-
-else:
-    print("\nPassword will NOT be hashed.")
+print("="*45)
+print("        ---welcome to Pass world---")
+print("="*45)
+    
+while True:
+    
+      print("\nDo you have your own passward ?")
+    
+      ans=input("\n(y/n): ").lower()
+    
+      while ans not in ("y", "n"):
+            print("Invalid choice! Please enter y or n.")
+            ans = input("(y/n): ").lower()
+    
+      if ans=="y":
+        password = input("\nEnter your password: ")
+    
+      elif ans=="n":
+         # Generate a random secure password
+        characters = string.ascii_letters + string.digits + string.punctuation
+    
+        password = (
+            secrets.choice(string.ascii_uppercase) +
+            secrets.choice(string.ascii_lowercase) +
+            secrets.choice(string.digits) +
+            secrets.choice(string.punctuation) +
+            ''.join(secrets.choice(characters) for _ in range(12))
+        )
+    
+        password = ''.join(secrets.SystemRandom().sample(password, len(password)))
+    
+        print("\nYour randomly generated password is:", password)
+    
+      # passward hashoing part
+      if check_password_strength(password):
+    
+        print("\nPassword is ready for secure hashing with Argon2id.")
+    
+        hashed_password = ph.hash(password)
+    
+        print("\nPassword successfully hashed using Argon2id.")
+        print("\nHash:", hashed_password)
+        print("\n")
+        break
